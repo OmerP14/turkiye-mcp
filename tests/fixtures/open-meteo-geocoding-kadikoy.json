@@ -1,0 +1,44 @@
+{
+  "results": [
+    {
+      "id": 744926,
+      "name": "Kadıköy",
+      "latitude": 40.62015,
+      "longitude": 29.22536,
+      "feature_code": "PPL",
+      "admin1": "Yalova"
+    },
+    {
+      "id": 310937,
+      "name": "Kadıköy",
+      "latitude": 37.82163,
+      "longitude": 27.81019,
+      "feature_code": "PPL",
+      "admin1": "Aydın"
+    },
+    {
+      "id": 7116411,
+      "name": "Kadıköy",
+      "latitude": 41.13658,
+      "longitude": 28.36417,
+      "feature_code": "PPL",
+      "admin1": "İstanbul"
+    },
+    {
+      "id": 310935,
+      "name": "Kadıköy",
+      "latitude": 38.4434,
+      "longitude": 38.69942,
+      "feature_code": "PPL",
+      "admin1": "Elazığ"
+    },
+    {
+      "id": 310927,
+      "name": "Kadıköy",
+      "latitude": 39.78105,
+      "longitude": 27.60935,
+      "feature_code": "PPL",
+      "admin1": "Balıkesir"
+    }
+  ]
+}

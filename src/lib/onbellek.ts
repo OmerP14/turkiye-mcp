@@ -1,5 +1,12 @@
 type Kayit<T> = { deger: Promise<T>; bitis: number };
 
+const tumOnbellekler = new Set<{ temizle(): void }>();
+
+/** Tüm önbellekleri boşaltır (testlerde her testin temiz başlaması için). */
+export function tumOnbellekleriTemizle(): void {
+  for (const onbellek of tumOnbellekler) onbellek.temizle();
+}
+
 /**
  * Basit, süreli bellek içi önbellek. Aynı veriyi kısa sürede tekrar tekrar
  * indirmemek ve veri kaynaklarını gereksiz yere yormamak için kullanılır.
@@ -8,7 +15,9 @@ type Kayit<T> = { deger: Promise<T>; bitis: number };
 export class Onbellek<T> {
   private readonly kayitlar = new Map<string, Kayit<T>>();
 
-  constructor(private readonly sureMs: number) {}
+  constructor(private readonly sureMs: number) {
+    tumOnbellekler.add(this);
+  }
 
   al(anahtar: string, uret: () => Promise<T>): Promise<T> {
     const simdi = Date.now();

@@ -1,0 +1,20 @@
+<HTML><head><title>Son Depremler</title></head><BODY>
+
+
+
+
+<pre>
+..................TÜRKÝYE VE YAKIN ÇEVRESÝNDEKÝ SON DEPREMLER....................
+.....BÖLGESEL DEPREM-TSUNAMÝ ÝZLEME VE DEÐERLENDÝRME MERKEZÝ HIZLI ÇÖZÜMLERÝ.....
+......(YAPAY SARSINTI ANALÝZÝ YAPILMAMIÞTIR) Son 500 deprem listelenmiþtir......
+                                                        Büyüklük
+Tarih      Saat      Enlem(N)  Boylam(E) Derinlik(km)  MD   ML   Mw    Yer                                             Çözüm Niteliði
+---------- --------  --------  -------   ----------    ------------    --------------                                  --------------
+2026.11.28 13:32:52  36.9558   28.2232        4.0      -.-  1.8  -.-   KARACA-MARMARIS (MUGLA)                           Ýlksel
+2026.11.28 13:21:20  37.0205   28.2343        3.0      -.-  1.6  -.-   GOKOVA KORFEZI (EGE DENIZI)                       Ýlksel
+2026.11.28 13:16:36  37.1325   27.8667        9.7      -.-  1.8  -.-   BAGDAMLARI-MILAS (MUGLA)                          Ýlksel
+2026.11.28 07:16:01  37.1103   27.8803       11.3      -.-  3.4  3.2   BAYIRKOY-MILAS (MUGLA)                            Ýlksel
+2026.11.27 13:06:47  39.1555   28.2422       11.6      -.-  1.2  -.-   BAYRAKLI-SINDIRGI (BALIKESIR)                     REVIZE01   (2026.11.27 13:06:47)
+2026.11.28 02:19:14  37.1843   28.0738       12.9      -.-  2.4  -.-   CIRPI-(MUGLA)                                     Ýlksel
+</pre>
+</BODY></HTML>
