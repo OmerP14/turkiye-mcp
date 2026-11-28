@@ -30,4 +30,13 @@ describe("MCP sunucusu", () => {
       version: expect.stringMatching(/^\d+\.\d+\.\d+/),
     });
   });
+
+  it("istemciye araçların ne zaman kullanılacağını anlatan talimat verir", async () => {
+    const istemci = await istemciOlustur();
+
+    const talimat = istemci.getInstructions();
+
+    expect(talimat).toContain("web araması yerine önce bu araçları kullan");
+    expect(talimat).toContain("il/ilçede olduğunu sor");
+  });
 });
