@@ -4,7 +4,7 @@
   "description": "Türkiye'ye özel resmî ve canlı verileri (TCMB döviz kurları, AFAD/Kandilli depremleri, Diyanet namaz vakitleri, hava durumu) AI asistanlarına sunan MCP sunucusu",
   "type": "module",
   "bin": {
-    "turkiye-mcp": "./build/index.js"
+    "turkiye-mcp": "build/index.js"
   },
   "files": [
     "build/**/*.js",
