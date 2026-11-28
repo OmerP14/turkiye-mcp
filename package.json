@@ -1,7 +1,7 @@
 {
   "name": "turkiye-mcp",
   "version": "0.1.0",
-  "description": "Türkiye'ye özel verileri (döviz kurları, depremler, nöbetçi eczaneler...) AI asistanlarına sunan MCP sunucusu",
+  "description": "Türkiye'ye özel verileri (TCMB döviz kurları, AFAD/Kandilli depremleri, Diyanet namaz vakitleri, hava durumu) AI asistanlarına sunan MCP sunucusu",
   "type": "module",
   "bin": {
     "turkiye-mcp": "./build/index.js"
