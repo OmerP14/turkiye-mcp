@@ -7,7 +7,8 @@
     "turkiye-mcp": "./build/index.js"
   },
   "files": [
-    "build/**/*.js"
+    "build/**/*.js",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -22,7 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "inspector": "npx @modelcontextprotocol/inspector node build/index.js",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run lint && npm test && npm run build"
   },
   "engines": {
     "node": ">=22"
