@@ -1,6 +1,6 @@
 {
   "name": "turkiye-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Türkiye'ye özel verileri (TCMB döviz kurları, AFAD/Kandilli depremleri, Diyanet namaz vakitleri, hava durumu, gezilecek yerler) AI asistanlarına sunan MCP sunucusu",
   "type": "module",
   "bin": {

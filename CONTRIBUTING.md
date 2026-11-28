@@ -22,6 +22,18 @@ Requires Node.js 22 or newer. Try your changes interactively with `npm run build
 3. **Naming.** Tool names and parameters are Turkish and `snake_case` (e.g. `son_depremler`, `min_buyukluk`). Descriptions are Turkish, followed by `/` and a short English summary.
 4. **Friendly errors.** Use the helpers in `src/lib/http.ts`. They add timeouts and turn network failures into clear Turkish messages. Wrap handlers with `guvenliIsleyici` so that errors never crash the server.
 5. **Tests must not hit the network.** Mock `fetch` with `fetchSahtesi` and use fixtures.
+6. **Whole Türkiye.** A tool should work for all 81 provinces. Avoid sources that only cover one city.
+
+## Shared helpers (`src/lib/`)
+
+| File          | Use it for                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------- |
+| `http.ts`     | `metinGetir` / `jsonGetir`: timeouts, Turkish error messages, `User-Agent`, non-UTF-8 pages           |
+| `konum.ts`    | `konumBul(il, ilce?)`: province/district name → coordinates (handles same-named villages); `mesafeKm` |
+| `onbellek.ts` | `Onbellek`: in-memory cache with expiry; failed requests are not cached                               |
+| `metin.ts`    | `adlarEsit` / `adNormallestir`: compare place names ignoring case and Turkish characters              |
+| `zaman.ts`    | Dates and times in Türkiye time                                                                       |
+| `yanit.ts`    | `metinYaniti`, `hataYaniti`, `guvenliIsleyici` for tool results                                       |
 
 ## Adding a new tool
 
@@ -36,9 +48,9 @@ Requires Node.js 22 or newer. Try your changes interactively with `npm run build
    - parser tests against the fixture, including edge cases (empty fields, odd formats),
    - at least one end-to-end test through `istemciOlustur()` + `aracCagir()`,
    - an error case (e.g. HTTP 503) that checks the user-facing message.
-5. **Update the README**: the tool table, the data sources table and the roadmap (both the English and Turkish sections).
+5. **Update the docs**: the README's tool table, data sources table and roadmap (both the English and Turkish sections), the list of topics in `TALIMATLAR` (`src/server.ts`), and `CHANGELOG.md`.
 
-Look at `src/tools/doviz.ts` and `tests/tools/doviz.test.ts` for a compact example.
+Look at `src/tools/doviz.ts` and `tests/tools/doviz.test.ts` for a compact example, or `src/tools/gezi.ts` for a tool with a primary and a fallback source.
 
 ## Before you open a pull request
 
@@ -80,6 +92,8 @@ Katkın için teşekkürler! Kısaca:
   2. Aracı `src/server.ts` dosyasına kaydet.
   3. `tests/fixtures/` klasörüne gerçek ama küçültülmüş bir örnek yanıt koy.
   4. Testleri yaz. Testler ağa çıkmamalı; `fetchSahtesi` kullan.
-  5. README'yi hem İngilizce hem Türkçe bölümde güncelle.
+  5. README'yi (İngilizce ve Türkçe bölümler), `src/server.ts` içindeki `TALIMATLAR` metnini ve `CHANGELOG.md` dosyasını güncelle.
+- **Ortak yardımcılar** (`src/lib/`): HTTP (`metinGetir`/`jsonGetir`), konum bulma (`konumBul`), önbellek (`Onbellek`), Türkçe ad karşılaştırma (`adlarEsit`). Tekerleği yeniden icat etme.
+- **Kapsam:** Araçlar 81 ilin hepsinde çalışmalı; tek şehre özel kaynaklardan kaçın.
 - **PR açmadan önce:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`.
 - **Commit mesajları:** Conventional Commits biçiminde (`feat:`, `fix:`, `docs:` ...), Türkçe veya İngilizce olabilir.

@@ -124,6 +124,46 @@ Then point your client at the built file, using an absolute path:
 - "I'm in Kadıköy, what's worth seeing nearby?" → `gezilecek_yerler`
 - "Any waterfalls or nature spots around Çamlıhemşin?" → `gezilecek_yerler` (`kategori: doga`)
 
+### Troubleshooting
+
+<details>
+<summary><b>The tools don't show up in Claude Desktop</b></summary>
+
+Closing the window is not enough, because Claude keeps running in the background. Right-click the Claude icon in the system tray (Windows) or menu bar (macOS) and choose **Quit**, then reopen it and start a **new** chat. **Settings → Developer** shows each server's status.
+
+</details>
+
+<details>
+<summary><b>I can't find <code>claude_desktop_config.json</code> (Windows / Microsoft Store)</b></summary>
+
+Use **Settings → Developer → Edit Config** so that Claude opens the right file. Some Microsoft Store builds keep it under `%LOCALAPPDATA%\Claude-Data\<folder>\` instead of `%APPDATA%\Claude\`. If you edit it by hand, keep the existing keys and only add `mcpServers`.
+
+</details>
+
+<details>
+<summary><b>"node" or "npx" is not found</b></summary>
+
+Apps installed from a store may not see your `PATH`. On Windows, either run `npx` through `cmd`:
+
+```json
+{ "command": "cmd", "args": ["/c", "npx", "-y", "turkiye-mcp"] }
+```
+
+or use the absolute path to Node.js (find it with `where node` / `which node`):
+
+```json
+{ "command": "C:\\Program Files\\nodejs\\node.exe", "args": ["C:\\path\\to\\turkiye-mcp\\build\\index.js"] }
+```
+
+</details>
+
+<details>
+<summary><b>Claude answers with a web search instead of the tools</b></summary>
+
+The server tells the assistant to prefer its tools, but the final choice is the model's. Mention the data you want (_"use TCMB rates"_, _"from AFAD"_), and allow the tools when Claude asks for permission. If a tool was used, the answer shows a tool call labelled **turkiye** above it.
+
+</details>
+
 ### Data sources
 
 | Data            | Source                                                                                                                                       | Notes                                                                                                                                                                                                                                     |
@@ -179,7 +219,7 @@ Have an idea or know a good free data source? [Open an issue](https://github.com
 
 ### Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a new tool, the coding rules and the pull request checklist.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a new tool, the coding rules and the pull request checklist. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ### License
 
@@ -227,6 +267,13 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add
 
 Ardından uygulamayı yeniden başlat. Kaynak koddan çalıştırmak için yukarıdaki _"Running from source"_ bölümüne bak.
 
+### Sorun giderme
+
+- **Araçlar görünmüyor:** Pencereyi kapatmak yetmez, Claude arka planda çalışmaya devam eder. Sistem tepsisindeki Claude simgesine sağ tıklayıp **Çıkış** de, yeniden aç ve **yeni** bir sohbet başlat. Sunucunun durumu **Ayarlar → Geliştirici** bölümünde görünür.
+- **`claude_desktop_config.json` bulunamıyor (Windows / Microsoft Store):** Doğru dosyayı açmak için **Ayarlar → Geliştirici → Yapılandırmayı Düzenle** seçeneğini kullan. Bazı Store sürümleri bu dosyayı `%APPDATA%\Claude\` yerine `%LOCALAPPDATA%\Claude-Data\<klasör>\` altında tutar. Elle düzenlersen mevcut ayarları silme, sadece `mcpServers` bölümünü ekle.
+- **"node" veya "npx" bulunamıyor:** `"command": "cmd", "args": ["/c", "npx", "-y", "turkiye-mcp"]` kullan ya da Node'un tam yolunu yaz (`where node` komutuyla bulabilirsin).
+- **Claude araç yerine web'de arıyor:** Sunucu, asistana bu araçları tercih etmesini söyler ama son karar modelindir. İstediğin kaynağı belirt (_"TCMB kuruyla"_, _"AFAD'a göre"_) ve izin istendiğinde araca izin ver. Cevabın üstünde **"Kullanıldı: Turkiye"** yazıyorsa araç kullanılmıştır.
+
 ### Örnek sorular
 
 - "Bugün dolar kaç?"
@@ -251,7 +298,7 @@ Ardından uygulamayı yeniden başlat. Kaynak koddan çalıştırmak için yukar
 
 ### Katkı
 
-Katkılarını bekliyoruz! Yeni araç ekleme rehberi ve kurallar için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak.
+Katkılarını bekliyoruz! Yeni araç ekleme rehberi ve kurallar için [CONTRIBUTING.md](CONTRIBUTING.md), sürüm notları için [CHANGELOG.md](CHANGELOG.md) dosyasına bak.
 
 > **Uyarı:** Bu bağımsız bir projedir; yukarıdaki kurumlarla bağlantısı yoktur. Deprem verileri bilgi amaçlıdır. Acil durumlarda AFAD'ın resmî duyurularını takip edin.
 
