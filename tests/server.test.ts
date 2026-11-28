@@ -10,6 +10,7 @@ describe("MCP sunucusu", () => {
     expect(tools.map((t) => t.name).sort()).toEqual([
       "doviz_cevir",
       "doviz_kurlari",
+      "gezilecek_yerler",
       "hava_durumu",
       "namaz_vakitleri",
       "son_depremler",

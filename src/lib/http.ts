@@ -1,5 +1,11 @@
 import { SURUM } from "../surum.js";
 
+/**
+ * Bazı servisler (Wikidata, Vikipedi) istemcinin kendini tanıtmasını ister:
+ * https://meta.wikimedia.org/wiki/User-Agent_policy
+ */
+export const KULLANICI_AJANI = `turkiye-mcp/${SURUM} (+https://github.com/OmerP14/turkiye-mcp)`;
+
 /** Varsayılan istek zaman aşımı (milisaniye). */
 export const VARSAYILAN_ZAMAN_ASIMI_MS = 10_000;
 
@@ -32,7 +38,7 @@ async function istekGonder(url: string, secenekler: IstekSecenekleri): Promise<R
   try {
     yanit = await fetch(url, {
       signal: AbortSignal.timeout(zamanAsimiMs),
-      headers: { "User-Agent": `turkiye-mcp/${SURUM}`, ...basliklar },
+      headers: { "User-Agent": KULLANICI_AJANI, ...basliklar },
     });
   } catch (hata) {
     if (hata instanceof Error && (hata.name === "TimeoutError" || hata.name === "AbortError")) {

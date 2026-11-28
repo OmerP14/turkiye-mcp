@@ -1,0 +1,144 @@
+{
+  "query": {
+    "pages": {
+      "38597": {
+        "pageid": 38597,
+        "title": "Mevlânâ Müzesi",
+        "description": "Konya'nın Karatay ilçesinde müze",
+        "length": 6806,
+        "coordinates": [
+          {
+            "lat": 37.87055556,
+            "lon": 32.50472222,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "47830": {
+        "pageid": 47830,
+        "title": "Karatay, Konya",
+        "description": "Konya'nın ilçesi",
+        "length": 2497,
+        "coordinates": [
+          {
+            "lat": 37.86805556,
+            "lon": 32.52888889,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "79637": {
+        "pageid": 79637,
+        "title": "Meram Anadolu Lisesi",
+        "length": 5431,
+        "coordinates": [
+          {
+            "lat": 37.86444444,
+            "lon": 32.48527778,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "94351": {
+        "pageid": 94351,
+        "title": "Konya Atatürk Stadyumu",
+        "length": 2876,
+        "coordinates": [
+          {
+            "lat": 37.86527778,
+            "lon": 32.48333333,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "348954": {
+        "pageid": 348954,
+        "title": "Alâeddin Camii (Konya)",
+        "description": "Konya'nın Selçuklu ilçesinde tarihi cami",
+        "length": 6972,
+        "coordinates": [
+          {
+            "lat": 37.87333333,
+            "lon": 32.49277778,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "1445454": {
+        "pageid": 1445454,
+        "title": "Sırçalı Medrese",
+        "description": "Konya'nın Meram ilçesinde tarihi medrese",
+        "length": 6767,
+        "coordinates": [
+          {
+            "lat": 37.87,
+            "lon": 32.49388889,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "1445457": {
+        "pageid": 1445457,
+        "title": "Konya Arkeoloji Müzesi",
+        "description": "Konya Arkeoloji Müzesi",
+        "length": 12962,
+        "coordinates": [
+          {
+            "lat": 37.86805556,
+            "lon": 32.49361111,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "1695609": {
+        "pageid": 1695609,
+        "title": "Gömeç Hatun Türbesi",
+        "description": "Konya'nın Selçuklu ilçesinde tarihi türbe",
+        "length": 1464,
+        "coordinates": [
+          {
+            "lat": 37.88191667,
+            "lon": 32.49436111,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "1736163": {
+        "pageid": 1736163,
+        "title": "Konya Büyükşehir Belediye Stadyumu",
+        "description": "Konya, Türkiye'de bir stadyum",
+        "length": 12900,
+        "coordinates": [
+          {
+            "lat": 37.94611111,
+            "lon": 32.48805556,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      },
+      "1780096": {
+        "pageid": 1780096,
+        "title": "Hoca Ahmed Fakih Camii",
+        "description": "Konya'nın Meram ilçesinde tarihi cami",
+        "length": 2064,
+        "coordinates": [
+          {
+            "lat": 37.87194444,
+            "lon": 32.46666667,
+            "primary": "",
+            "globe": "earth"
+          }
+        ]
+      }
+    }
+  }
+}
