@@ -1,0 +1,73 @@
+import { SURUM } from "../surum.js";
+
+/** Varsayılan istek zaman aşımı (milisaniye). */
+export const VARSAYILAN_ZAMAN_ASIMI_MS = 10_000;
+
+export type IstekSecenekleri = {
+  /** Hata mesajlarında görünecek kaynak adı, ör. "TCMB". */
+  kaynak: string;
+  /** İsteğin en fazla ne kadar süreceği (ms). */
+  zamanAsimiMs?: number;
+  /** Ek HTTP başlıkları. */
+  basliklar?: Record<string, string>;
+};
+
+/** Dış bir veri kaynağına yapılan istek başarısız olduğunda fırlatılır. */
+export class HttpHatasi extends Error {
+  constructor(
+    message: string,
+    public readonly durumKodu?: number,
+  ) {
+    super(message);
+    this.name = "HttpHatasi";
+  }
+}
+
+async function istekGonder(url: string, secenekler: IstekSecenekleri): Promise<Response> {
+  const { kaynak, zamanAsimiMs = VARSAYILAN_ZAMAN_ASIMI_MS, basliklar } = secenekler;
+
+  let yanit: Response;
+  try {
+    yanit = await fetch(url, {
+      signal: AbortSignal.timeout(zamanAsimiMs),
+      headers: { "User-Agent": `turkiye-mcp/${SURUM}`, ...basliklar },
+    });
+  } catch (hata) {
+    if (hata instanceof Error && (hata.name === "TimeoutError" || hata.name === "AbortError")) {
+      throw new HttpHatasi(
+        `${kaynak} ${Math.round(zamanAsimiMs / 1000)} saniye içinde yanıt vermedi (zaman aşımı). Lütfen biraz sonra tekrar deneyin.`,
+      );
+    }
+    throw new HttpHatasi(
+      `${kaynak} sunucusuna bağlanılamadı. İnternet bağlantınızı kontrol edin veya biraz sonra tekrar deneyin.`,
+    );
+  }
+
+  if (!yanit.ok) {
+    throw new HttpHatasi(durumMesaji(kaynak, yanit.status), yanit.status);
+  }
+  return yanit;
+}
+
+function durumMesaji(kaynak: string, durum: number): string {
+  if (durum === 404) return `${kaynak} istenen veriyi bulamadı (HTTP 404).`;
+  if (durum === 429) return `${kaynak} çok fazla istek nedeniyle yanıt vermedi (HTTP 429). Biraz bekleyip tekrar deneyin.`;
+  if (durum >= 500) return `${kaynak} şu anda hizmet veremiyor (HTTP ${durum}). Biraz sonra tekrar deneyin.`;
+  return `${kaynak} isteği reddetti (HTTP ${durum}).`;
+}
+
+/** URL'den metin (HTML, XML vb.) indirir. */
+export async function metinGetir(url: string, secenekler: IstekSecenekleri): Promise<string> {
+  const yanit = await istekGonder(url, secenekler);
+  return yanit.text();
+}
+
+/** URL'den JSON indirip ayrıştırır. */
+export async function jsonGetir<T = unknown>(url: string, secenekler: IstekSecenekleri): Promise<T> {
+  const yanit = await istekGonder(url, secenekler);
+  try {
+    return (await yanit.json()) as T;
+  } catch {
+    throw new HttpHatasi(`${secenekler.kaynak} beklenmeyen biçimde veri döndürdü (geçersiz JSON).`);
+  }
+}
