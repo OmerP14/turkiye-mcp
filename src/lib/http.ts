@@ -10,6 +10,8 @@ export type IstekSecenekleri = {
   zamanAsimiMs?: number;
   /** Ek HTTP başlıkları. */
   basliklar?: Record<string, string>;
+  /** Yanıtın karakter kodlaması (varsayılan UTF-8), ör. "windows-1254". */
+  kodlama?: string;
 };
 
 /** Dış bir veri kaynağına yapılan istek başarısız olduğunda fırlatılır. */
@@ -59,7 +61,8 @@ function durumMesaji(kaynak: string, durum: number): string {
 /** URL'den metin (HTML, XML vb.) indirir. */
 export async function metinGetir(url: string, secenekler: IstekSecenekleri): Promise<string> {
   const yanit = await istekGonder(url, secenekler);
-  return yanit.text();
+  if (!secenekler.kodlama) return yanit.text();
+  return new TextDecoder(secenekler.kodlama).decode(await yanit.arrayBuffer());
 }
 
 /** URL'den JSON indirip ayrıştırır. */
