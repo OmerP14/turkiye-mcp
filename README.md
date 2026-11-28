@@ -2,7 +2,7 @@
 
 # 🇹🇷 turkiye-mcp
 
-**Türkiye-specific live data for AI assistants — exchange rates, earthquakes, prayer times and weather — via the Model Context Protocol.**
+**Türkiye-specific live data for AI assistants — exchange rates, earthquakes, prayer times, weather and places to visit — via the Model Context Protocol.**
 
 [![CI](https://github.com/OmerP14/turkiye-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/OmerP14/turkiye-mcp/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/turkiye-mcp.svg)](https://www.npmjs.com/package/turkiye-mcp)
@@ -26,7 +26,7 @@ _🎬 Demo GIF coming soon_
 
 ## English
 
-`turkiye-mcp` is an open-source [MCP](https://modelcontextprotocol.io) server that gives AI assistants such as **Claude Desktop** and **Cursor** access to up-to-date, Türkiye-specific public data. Ask _"How much is the dollar today?"_ or _"Any recent earthquakes in Konya?"_ and the assistant answers with live data from official sources.
+`turkiye-mcp` is an open-source [MCP](https://modelcontextprotocol.io) server that gives AI assistants such as **Claude Desktop** and **Cursor** access to up-to-date, Türkiye-specific public data. Ask _"How much is the dollar today?"_, _"Any recent earthquakes in Konya?"_ or _"I'm in Sivas, what should I see?"_ and the assistant answers with live data from official and open sources, anywhere in Türkiye's 81 provinces.
 
 - 🔑 **No API keys, no paid services.** Every data source is free and public.
 - 🛟 **Resilient.** Timeouts, clear error messages and automatic fallback sources.
@@ -35,13 +35,14 @@ _🎬 Demo GIF coming soon_
 
 ### Tools
 
-| Tool              | What it does                                                        | Parameters                                                                            | Source                                     |
-| ----------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `doviz_kurlari`   | Official exchange rates (forex & banknote buying/selling)           | `kodlar?` — e.g. `["USD","EUR"]`                                                      | TCMB (Central Bank)                        |
-| `doviz_cevir`     | Converts between two currencies, TRY included (cross rates via TRY) | `miktar`, `kaynak`, `hedef`, `kur_turu?`                                              | TCMB                                       |
-| `son_depremler`   | Recent earthquakes in and around Türkiye                            | `min_buyukluk?`, `il?`, `adet?` (1-100), `gun?` (1-30), `kaynak?` (`afad`/`kandilli`) | AFAD, fallback: Kandilli Observatory       |
-| `namaz_vakitleri` | Daily prayer times for a province/district                          | `il`, `ilce?`, `tarih?` (`YYYY-MM-DD`)                                                | Diyanet (via ezanvakti), fallback: Aladhan |
-| `hava_durumu`     | Current weather and up to 7-day forecast                            | `il`, `ilce?`, `gun?` (1-7)                                                           | Open-Meteo                                 |
+| Tool               | What it does                                                                                                 | Parameters                                                                            | Source                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `doviz_kurlari`    | Official exchange rates (forex & banknote buying/selling)                                                    | `kodlar?` — e.g. `["USD","EUR"]`                                                      | TCMB (Central Bank)                        |
+| `doviz_cevir`      | Converts between two currencies, TRY included (cross rates via TRY)                                          | `miktar`, `kaynak`, `hedef`, `kur_turu?`                                              | TCMB                                       |
+| `son_depremler`    | Recent earthquakes in and around Türkiye                                                                     | `min_buyukluk?`, `il?`, `adet?` (1-100), `gun?` (1-30), `kaynak?` (`afad`/`kandilli`) | AFAD, fallback: Kandilli Observatory       |
+| `namaz_vakitleri`  | Daily prayer times for a province/district                                                                   | `il`, `ilce?`, `tarih?` (`YYYY-MM-DD`)                                                | Diyanet (via ezanvakti), fallback: Aladhan |
+| `hava_durumu`      | Current weather and up to 7-day forecast                                                                     | `il`, `ilce?`, `gun?` (1-7)                                                           | Open-Meteo                                 |
+| `gezilecek_yerler` | Places to visit nearby (museums, historic sites, mosques/churches, nature), best-known first, with map links | `il`, `ilce?`, `kategori?` (`muze`/`tarihi`/`ibadet`/`doga`), `adet?`, `yaricap_km?`  | Wikidata, fallback: Wikipedia              |
 
 Tool names and parameters are in Turkish (snake_case); descriptions are in Turkish with a short English summary, so assistants understand them in either language.
 
@@ -120,15 +121,19 @@ Then point your client at the built file, using an absolute path:
 - "Were there any earthquakes above magnitude 3 in Muğla this week?" → `son_depremler`
 - "What time is the evening (akşam) prayer in Kadıköy today?" → `namaz_vakitleri`
 - "Will it rain in İzmir this weekend?" → `hava_durumu`
+- "I'm in Kadıköy, what's worth seeing nearby?" → `gezilecek_yerler`
+- "Any waterfalls or nature spots around Çamlıhemşin?" → `gezilecek_yerler` (`kategori: doga`)
 
 ### Data sources
 
-| Data           | Source                                                                                                                                       | Notes                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Exchange rates | [TCMB](https://www.tcmb.gov.tr/kurlar/today.xml)                                                                                             | Published once per business day (~15:30). Indicative; banks apply their own rates.            |
-| Earthquakes    | [AFAD](https://deprem.afad.gov.tr) · [Kandilli Observatory (KOERI)](http://www.koeri.boun.edu.tr/scripts/lst0.asp)                           | AFAD times are UTC and converted to Türkiye time. Kandilli lists the last 500 events.         |
-| Prayer times   | [Diyanet](https://namazvakitleri.diyanet.gov.tr) via [ezanvakti.emushaf.net](https://ezanvakti.emushaf.net) · [Aladhan](https://aladhan.com) | Aladhan uses the Diyanet calculation method (`method=13`), within ±1-2 min of official times. |
-| Weather        | [Open-Meteo](https://open-meteo.com)                                                                                                         | [CC BY 4.0](https://open-meteo.com/en/license). Free for non-commercial use.                  |
+| Data            | Source                                                                                                                                       | Notes                                                                                                                                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exchange rates  | [TCMB](https://www.tcmb.gov.tr/kurlar/today.xml)                                                                                             | Published once per business day (~15:30). Indicative; banks apply their own rates.                                                                                                                                                        |
+| Earthquakes     | [AFAD](https://deprem.afad.gov.tr) · [Kandilli Observatory (KOERI)](http://www.koeri.boun.edu.tr/scripts/lst0.asp)                           | AFAD times are UTC and converted to Türkiye time. Kandilli lists the last 500 events.                                                                                                                                                     |
+| Prayer times    | [Diyanet](https://namazvakitleri.diyanet.gov.tr) via [ezanvakti.emushaf.net](https://ezanvakti.emushaf.net) · [Aladhan](https://aladhan.com) | Aladhan uses the Diyanet calculation method (`method=13`), within ±1-2 min of official times.                                                                                                                                             |
+| Weather         | [Open-Meteo](https://open-meteo.com)                                                                                                         | [CC BY 4.0](https://open-meteo.com/en/license). Free for non-commercial use.                                                                                                                                                              |
+| Places to visit | [Wikidata](https://www.wikidata.org) · [Wikipedia (tr)](https://tr.wikipedia.org)                                                            | Wikidata is [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing); Wikipedia text is [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/). Ranked by how many language editions cover a place. Coverage is richer in big cities. |
+| Locations       | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) (GeoNames)                                                              | Turns province/district names into coordinates for weather and places.                                                                                                                                                                    |
 
 > **Disclaimer:** This is an independent project and is not affiliated with any of the institutions above. Earthquake data is for information only. In an emergency, follow official AFAD announcements.
 
@@ -149,8 +154,8 @@ Project layout:
 src/
 ├── index.ts         # entry point: starts the stdio transport
 ├── server.ts        # creates the server and registers all tools
-├── lib/             # shared helpers: HTTP (timeouts, Turkish errors), cache, text, time
-└── tools/           # one file per data source: doviz, deprem, namaz, hava
+├── lib/             # shared helpers: HTTP (timeouts, Turkish errors), cache, geocoding, text, time
+└── tools/           # one file per data source: doviz, deprem, namaz, hava, gezi
 tests/
 ├── fixtures/        # trimmed real responses from each source
 └── ...              # unit tests + end-to-end tool tests via an in-memory MCP client
@@ -164,7 +169,8 @@ tests/
 - [x] Earthquakes (AFAD + Kandilli)
 - [x] Prayer times (Diyanet)
 - [x] Weather
-- [ ] 💊 **On-duty pharmacies (`nobetci_eczane`), planned.** Waiting for a free, reliable source. Existing APIs require keys or paid plans, and scraping is fragile.
+- [x] Places to visit
+- [ ] 🚌 **Public transport: nearest stops and the bus lines that serve them, planned.** OpenStreetMap has this data for all of Türkiye, but its public query servers are not reliable enough yet. Real-time arrivals are out of scope (every city runs its own closed system).
 - [ ] Public holidays (`resmi_tatiller`)
 - [ ] Publish to npm
 - [ ] HTTP (Streamable HTTP) transport
@@ -183,7 +189,7 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add
 
 ## Türkçe
 
-`turkiye-mcp`, **Claude Desktop** ve **Cursor** gibi yapay zekâ asistanlarına Türkiye'ye özel güncel verileri sunan açık kaynaklı bir [MCP](https://modelcontextprotocol.io) sunucusudur. _"Bugün dolar kaç?"_ ya da _"Konya'da son depremler?"_ diye sorduğunda asistan, resmî kaynaklardan anlık veriyle yanıt verir.
+`turkiye-mcp`, **Claude Desktop** ve **Cursor** gibi yapay zekâ asistanlarına Türkiye'ye özel güncel verileri sunan açık kaynaklı bir [MCP](https://modelcontextprotocol.io) sunucusudur. _"Bugün dolar kaç?"_, _"Konya'da son depremler?"_ ya da _"Sivas'tayım, nereleri gezeyim?"_ diye sorduğunda asistan, 81 ilin hepsinde resmî ve açık kaynaklardan anlık veriyle yanıt verir.
 
 - 🔑 **API anahtarı yok, ücretli servis yok.** Tüm kaynaklar ücretsiz ve herkese açık.
 - 🛟 **Dayanıklı.** Zaman aşımı, anlaşılır Türkçe hata mesajları ve otomatik yedek kaynaklar.
@@ -191,13 +197,14 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add
 
 ### Araçlar
 
-| Araç              | Ne yapar                                          | Kaynak                                        |
-| ----------------- | ------------------------------------------------- | --------------------------------------------- |
-| `doviz_kurlari`   | TCMB döviz kurları (döviz/efektif alış-satış)     | TCMB                                          |
-| `doviz_cevir`     | İki para birimi arasında çeviri (TRY dahil)       | TCMB                                          |
-| `son_depremler`   | Son depremler; büyüklük, il, adet ve gün filtresi | AFAD, yedek: Kandilli Rasathanesi             |
-| `namaz_vakitleri` | İl/ilçe için günlük namaz vakitleri               | Diyanet (ezanvakti üzerinden), yedek: Aladhan |
-| `hava_durumu`     | Anlık hava durumu ve 7 güne kadar tahmin          | Open-Meteo                                    |
+| Araç               | Ne yapar                                                                                                 | Kaynak                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `doviz_kurlari`    | TCMB döviz kurları (döviz/efektif alış-satış)                                                            | TCMB                                          |
+| `doviz_cevir`      | İki para birimi arasında çeviri (TRY dahil)                                                              | TCMB                                          |
+| `son_depremler`    | Son depremler; büyüklük, il, adet ve gün filtresi                                                        | AFAD, yedek: Kandilli Rasathanesi             |
+| `namaz_vakitleri`  | İl/ilçe için günlük namaz vakitleri                                                                      | Diyanet (ezanvakti üzerinden), yedek: Aladhan |
+| `hava_durumu`      | Anlık hava durumu ve 7 güne kadar tahmin                                                                 | Open-Meteo                                    |
+| `gezilecek_yerler` | Çevredeki gezilecek yerler (müze, tarihi yapı, cami/kilise, doğa); en bilinenler önce, harita bağlantılı | Wikidata, yedek: Vikipedi                     |
 
 ### Kurulum
 
@@ -228,6 +235,8 @@ Ardından uygulamayı yeniden başlat. Kaynak koddan çalıştırmak için yukar
 - "Bu hafta Muğla'da 3'ün üzerinde deprem oldu mu?"
 - "Bugün Kadıköy'de akşam ezanı kaçta?"
 - "Hafta sonu İzmir'de yağmur var mı?"
+- "Kadıköy'deyim, yakınlarda nereleri gezebilirim?"
+- "Çamlıhemşin civarında şelale var mı?"
 
 ### Yol haritası
 
@@ -235,7 +244,8 @@ Ardından uygulamayı yeniden başlat. Kaynak koddan çalıştırmak için yukar
 - [x] Depremler (AFAD + Kandilli)
 - [x] Namaz vakitleri (Diyanet)
 - [x] Hava durumu
-- [ ] 💊 **Nöbetçi eczaneler (`nobetci_eczane`), planlanan.** Ücretsiz ve güvenilir bir kaynak bekleniyor; mevcut API'ler anahtar veya ücretli plan istiyor.
+- [x] Gezilecek yerler
+- [ ] 🚌 **Toplu taşıma: en yakın duraklar ve oradan geçen otobüs hatları, planlanan.** Veri OpenStreetMap'te tüm Türkiye için var, ancak herkese açık sorgu sunucuları henüz yeterince güvenilir değil. Otobüsün kaç dakikada geleceği kapsam dışı (her belediyenin kendi kapalı sistemi var).
 - [ ] Resmî tatiller (`resmi_tatiller`)
 - [ ] npm'de yayımlama
 
