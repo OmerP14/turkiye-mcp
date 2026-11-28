@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { konumSec, mesafeKm, type GeocodingSonucu } from "../../src/lib/konum.js";
-import { fixtureJson } from "../yardimcilar.js";
+import { konumBul, konumSec, mesafeKm, type GeocodingSonucu } from "../../src/lib/konum.js";
+import { fetchSahtesi, fixtureJson, jsonYanit } from "../yardimcilar.js";
 
 // Gerçek Open-Meteo yanıtı: Yalova, Aydın ve İstanbul'daki (Silivri, Kadıköy, Şile) "Kadıköy"ler
 const KADIKOY = fixtureJson<{ results: GeocodingSonucu[] }>("open-meteo-geocoding-kadikoy.json").results;
@@ -39,5 +39,28 @@ describe("mesafeKm", () => {
   it("Konya ile Ankara arasını yaklaşık 230 km hesaplar", () => {
     expect(mesafeKm(37.8716, 32.4846, 39.9208, 32.8541)).toBeGreaterThan(225);
     expect(mesafeKm(37.8716, 32.4846, 39.9208, 32.8541)).toBeLessThan(235);
+  });
+});
+
+describe("konumBul", () => {
+  it("büyük/küçük harf ve Türkçe karakter farkında aynı konumu önbellekten verir", async () => {
+    const sahte = fetchSahtesi({
+      "geocoding-api.open-meteo.com": jsonYanit({
+        results: [{ name: "Konya", latitude: 37.87, longitude: 32.48, feature_code: "PPLA", admin1: "Konya" }],
+      }),
+    });
+
+    await konumBul("konya");
+    await konumBul("KONYA");
+
+    expect(sahte).toHaveBeenCalledTimes(1);
+  });
+
+  it("bulunamayan yer için anlaşılır hata verir", async () => {
+    fetchSahtesi({ "geocoding-api.open-meteo.com": jsonYanit({}) });
+
+    await expect(konumBul("Bornova", "Atlantis")).rejects.toThrow(
+      '"Atlantis" (Bornova) için Türkiye\'de bir konum bulunamadı',
+    );
   });
 });

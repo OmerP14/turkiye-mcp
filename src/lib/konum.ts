@@ -1,5 +1,5 @@
 import { jsonGetir } from "./http.js";
-import { adlarEsit } from "./metin.js";
+import { adlarEsit, adNormallestir } from "./metin.js";
 import { Onbellek } from "./onbellek.js";
 
 /** Open-Meteo geocoding (GeoNames tabanlı, ücretsiz, anahtarsız). */
@@ -44,7 +44,8 @@ const konumOnbellegi = new Onbellek<Konum>(24 * 60 * 60 * 1000);
 /** İl (ve isteğe bağlı ilçe) adını koordinata çevirir. Aynı ada sahip yerler arasından verilen ildekini seçer. */
 export function konumBul(il: string, ilce?: string): Promise<Konum> {
   const aranan = ilce ?? il;
-  return konumOnbellegi.al(`${il}|${ilce ?? ""}`, async () => {
+  // "konya" ile "Konya" aynı kayıttır; önbellek anahtarı normalleştirilir.
+  return konumOnbellegi.al(`${adNormallestir(il)}|${adNormallestir(ilce ?? "")}`, async () => {
     // Aynı adı taşıyan çok sayıda köy olabildiğinden geniş bir liste istenir (ör. 53 ayrı "Kadıköy").
     const parametreler = new URLSearchParams({ name: aranan, count: "100", language: "tr", countryCode: "TR" });
     const veri = await jsonGetir<{ results?: GeocodingSonucu[] }>(`${GEOCODING_URL}?${parametreler}`, {

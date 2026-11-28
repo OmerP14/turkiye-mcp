@@ -70,7 +70,8 @@ export const kurOnbellegi = new Onbellek<KurBulteni>(10 * 60 * 1000);
 /** TCMB'den güncel kur bültenini indirir (önbellekli). */
 export function kurlariGetir(): Promise<KurBulteni> {
   return kurOnbellegi.al("today", async () => {
-    const xml = await metinGetir(TCMB_URL, { kaynak: "TCMB" });
+    // TCMB genelde ~3 sn'de yanıt verir ama zaman zaman 10 sn'ye yaklaşabiliyor.
+    const xml = await metinGetir(TCMB_URL, { kaynak: "TCMB", zamanAsimiMs: 15_000 });
     return tcmbXmlAyristir(xml);
   });
 }
