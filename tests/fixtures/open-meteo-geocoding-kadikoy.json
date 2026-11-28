@@ -6,7 +6,9 @@
       "latitude": 40.62015,
       "longitude": 29.22536,
       "feature_code": "PPL",
-      "admin1": "Yalova"
+      "admin1": "Yalova",
+      "admin2": "Yalova",
+      "population": 2741
     },
     {
       "id": 310937,
@@ -14,7 +16,9 @@
       "latitude": 37.82163,
       "longitude": 27.81019,
       "feature_code": "PPL",
-      "admin1": "Aydın"
+      "admin1": "Aydın",
+      "admin2": "Efeler",
+      "population": 1752
     },
     {
       "id": 7116411,
@@ -22,23 +26,36 @@
       "latitude": 41.13658,
       "longitude": 28.36417,
       "feature_code": "PPL",
-      "admin1": "İstanbul"
+      "admin1": "İstanbul",
+      "admin2": "Silivri",
+      "population": 1454
     },
     {
-      "id": 310935,
+      "id": 744906,
       "name": "Kadıköy",
-      "latitude": 38.4434,
-      "longitude": 38.69942,
+      "latitude": 40.97882,
+      "longitude": 29.08268,
       "feature_code": "PPL",
-      "admin1": "Elazığ"
+      "admin1": "İstanbul",
+      "admin2": "Kadıköy"
     },
     {
-      "id": 310927,
+      "id": 744918,
       "name": "Kadıköy",
-      "latitude": 39.78105,
-      "longitude": 27.60935,
-      "feature_code": "PPL",
-      "admin1": "Balıkesir"
+      "latitude": 41.11163,
+      "longitude": 29.90539,
+      "feature_code": "PPLX",
+      "admin1": "İstanbul",
+      "admin2": "Şile"
+    },
+    {
+      "id": 12908760,
+      "name": "Kadıköy Burnu",
+      "latitude": 40.99096,
+      "longitude": 29.01736,
+      "feature_code": "CAPE",
+      "admin1": "İstanbul",
+      "admin2": "Kadıköy"
     }
   ]
 }

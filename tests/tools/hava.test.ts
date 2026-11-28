@@ -1,30 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { havaBicimlendir, havaKoduAciklama, konumSec, type TahminYaniti } from "../../src/tools/hava.js";
+import type { GeocodingSonucu } from "../../src/lib/konum.js";
+import { havaBicimlendir, havaKoduAciklama, type TahminYaniti } from "../../src/tools/hava.js";
 import { aracCagir, fetchSahtesi, fixtureJson, istemciOlustur, jsonYanit } from "../yardimcilar.js";
 
-const KADIKOY = fixtureJson<{ results: Parameters<typeof konumSec>[0] }>("open-meteo-geocoding-kadikoy.json");
+const KADIKOY = fixtureJson<{ results: GeocodingSonucu[] }>("open-meteo-geocoding-kadikoy.json");
 const TAHMIN = fixtureJson<TahminYaniti>("open-meteo-forecast.json");
-
-describe("konumSec", () => {
-  it("aynı adlı yerler arasından verilen ildekini seçer", () => {
-    // Türkiye'de birden fazla Kadıköy var (Yalova, Aydın, İstanbul...)
-    expect(konumSec(KADIKOY.results, "istanbul")?.admin1).toBe("İstanbul");
-    expect(konumSec(KADIKOY.results, "Aydın")?.admin1).toBe("Aydın");
-  });
-
-  it("il verilmezse il merkezi/başkent kaydını tercih eder", () => {
-    const sonuclar = [
-      { name: "Konyaaltı", latitude: 1, longitude: 1, feature_code: "PPLA2", admin1: "Antalya" },
-      { name: "Konya", latitude: 2, longitude: 2, feature_code: "PPLA", admin1: "Konya" },
-    ];
-    expect(konumSec(sonuclar)?.name).toBe("Konya");
-  });
-
-  it("eşleşme yoksa undefined döndürür", () => {
-    expect(konumSec(KADIKOY.results, "Hakkari")).toBeUndefined();
-    expect(konumSec([])).toBeUndefined();
-  });
-});
 
 describe("havaKoduAciklama", () => {
   it("WMO kodlarını Türkçeye çevirir", () => {
@@ -63,7 +43,10 @@ describe("hava_durumu aracı (MCP üzerinden)", () => {
 
     expect(hata).toBe(false);
     expect(metin.split("\n")[0]).toBe("Kadıköy / İstanbul hava durumu");
-    const istanbulKadikoy = KADIKOY.results.find((r) => r.admin1 === "İstanbul")!;
+    // Silivri'deki köy değil, Kadıköy ilçesinin kendisi seçilmeli
+    const istanbulKadikoy = KADIKOY.results.find(
+      (r) => r.admin1 === "İstanbul" && r.admin2 === "Kadıköy" && r.name === "Kadıköy",
+    )!;
     const tahminUrl = new URL(String(sahte.mock.calls[1]![0]));
     expect(tahminUrl.searchParams.get("latitude")).toBe(String(istanbulKadikoy.latitude));
     expect(tahminUrl.searchParams.get("forecast_days")).toBe("2");

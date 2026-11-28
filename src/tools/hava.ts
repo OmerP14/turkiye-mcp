@@ -1,12 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { jsonGetir } from "../lib/http.js";
+import { konumBul, type Konum } from "../lib/konum.js";
 import { adlarEsit } from "../lib/metin.js";
-import { Onbellek } from "../lib/onbellek.js";
 import { guvenliIsleyici, metinYaniti } from "../lib/yanit.js";
 import { noktaliTarih } from "../lib/zaman.js";
 
-export const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 export const TAHMIN_URL = "https://api.open-meteo.com/v1/forecast";
 
 /** WMO hava durumu kodlarının Türkçe karşılıkları. */
@@ -43,47 +42,6 @@ export const HAVA_KODLARI: Record<number, string> = {
 
 export function havaKoduAciklama(kod: number): string {
   return HAVA_KODLARI[kod] ?? `Bilinmeyen (${kod})`;
-}
-
-export type Konum = { ad: string; il: string | null; enlem: number; boylam: number };
-
-type GeocodingSonucu = {
-  name: string;
-  latitude: number;
-  longitude: number;
-  feature_code?: string;
-  admin1?: string;
-};
-
-/**
- * Geocoding sonuçlarından en uygun Türkiye konumunu seçer.
- * İl verilmişse o ildeki sonuç; değilse il merkezi/başkent (PPLA, PPLC) tercih edilir.
- */
-export function konumSec(sonuclar: GeocodingSonucu[], il?: string): GeocodingSonucu | undefined {
-  const adaylar = il ? sonuclar.filter((s) => s.admin1 && adlarEsit(s.admin1, il)) : sonuclar;
-  return (
-    adaylar.find((s) => s.feature_code === "PPLC" || s.feature_code === "PPLA") ??
-    adaylar.find((s) => s.feature_code?.startsWith("PPLA")) ??
-    adaylar[0]
-  );
-}
-
-const konumOnbellegi = new Onbellek<Konum>(24 * 60 * 60 * 1000);
-
-async function konumBul(il: string, ilce?: string): Promise<Konum> {
-  const aranan = ilce ?? il;
-  return konumOnbellegi.al(`${il}|${ilce ?? ""}`, async () => {
-    const parametreler = new URLSearchParams({ name: aranan, count: "20", language: "tr", countryCode: "TR" });
-    const veri = await jsonGetir<{ results?: GeocodingSonucu[] }>(`${GEOCODING_URL}?${parametreler}`, {
-      kaynak: "Open-Meteo (konum)",
-    });
-    const secilen = konumSec(veri.results ?? [], ilce ? il : undefined);
-    if (!secilen) {
-      const ne = ilce ? `"${ilce}" (${il})` : `"${il}"`;
-      throw new Error(`${ne} için Türkiye'de bir konum bulunamadı. Yer adını kontrol edin.`);
-    }
-    return { ad: secilen.name, il: secilen.admin1 ?? null, enlem: secilen.latitude, boylam: secilen.longitude };
-  });
 }
 
 export type TahminYaniti = {
