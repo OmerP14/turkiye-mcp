@@ -7,7 +7,7 @@
     "turkiye-mcp": "./build/index.js"
   },
   "files": [
-    "build"
+    "build/**/*.js"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -45,6 +45,14 @@
   ],
   "author": "Ömer Pehriz",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GITHUB_USERNAME/turkiye-mcp.git"
+  },
+  "homepage": "https://github.com/GITHUB_USERNAME/turkiye-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/GITHUB_USERNAME/turkiye-mcp/issues"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
