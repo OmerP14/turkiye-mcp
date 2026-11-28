@@ -6,7 +6,7 @@ _Türkçe özet aşağıda: [Türkçe](#türkçe)._
 ## Getting started
 
 ```bash
-git clone https://github.com/GITHUB_USERNAME/turkiye-mcp.git
+git clone https://github.com/OmerP14/turkiye-mcp.git
 cd turkiye-mcp
 npm install
 npm run build

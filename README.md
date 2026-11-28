@@ -4,7 +4,7 @@
 
 **Türkiye-specific live data for AI assistants — exchange rates, earthquakes, prayer times and weather — via the Model Context Protocol.**
 
-[![CI](https://github.com/GITHUB_USERNAME/turkiye-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/GITHUB_USERNAME/turkiye-mcp/actions/workflows/ci.yml)
+[![CI](https://github.com/OmerP14/turkiye-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/OmerP14/turkiye-mcp/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/turkiye-mcp.svg)](https://www.npmjs.com/package/turkiye-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](https://nodejs.org)
@@ -92,7 +92,7 @@ Any client that supports stdio servers works. The command is `npx -y turkiye-mcp
 <summary>Running from source instead of npm</summary>
 
 ```bash
-git clone https://github.com/GITHUB_USERNAME/turkiye-mcp.git
+git clone https://github.com/OmerP14/turkiye-mcp.git
 cd turkiye-mcp
 npm install
 npm run build
@@ -169,7 +169,7 @@ tests/
 - [ ] Publish to npm
 - [ ] HTTP (Streamable HTTP) transport
 
-Have an idea or know a good free data source? [Open an issue](https://github.com/GITHUB_USERNAME/turkiye-mcp/issues).
+Have an idea or know a good free data source? [Open an issue](https://github.com/OmerP14/turkiye-mcp/issues).
 
 ### Contributing
 
