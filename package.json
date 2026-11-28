@@ -15,12 +15,19 @@
   },
   "keywords": [
     "mcp",
+    "model-context-protocol",
+    "mcp-server",
     "turkiye",
     "turkey",
     "ai",
     "claude",
     "tcmb",
-    "deprem"
+    "doviz",
+    "deprem",
+    "afad",
+    "kandilli",
+    "namaz-vakitleri",
+    "hava-durumu"
   ],
   "author": "Ömer Pehriz",
   "license": "MIT",
