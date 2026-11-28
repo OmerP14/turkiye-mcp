@@ -37,6 +37,9 @@ export const WIKIDATA_SINIFLARI: Record<Kategori, Record<string, string>> = {
     Q40080: "plaj",
     Q179049: "doğa koruma alanı",
     Q6017969: "seyir noktası",
+    Q177380: "kaplıca", // ör. Pamukkale
+    Q39816: "vadi", // ör. Ihlara Vadisi
+    Q854550: "peri bacası",
   },
   tarihi: {
     Q23413: "kale",
@@ -56,6 +59,7 @@ export const WIKIDATA_SINIFLARI: Record<Kategori, Record<string, string>> = {
     Q381885: "mezar",
     Q4989906: "anıt",
     Q853854: "saat kulesi",
+    Q1348073: "yeraltı şehri", // ör. Derinkuyu, Kaymaklı
     Q1081138: "tarihi mekân",
     Q570116: "görülecek yer",
   },
@@ -257,6 +261,34 @@ export function yerleriSirala(yerler: GezilecekYer[]): GezilecekYer[] {
   return [...yerler].sort((a, b) => (b.populerlik ?? 0) - (a.populerlik ?? 0) || a.mesafeKm - b.mesafeKm);
 }
 
+/**
+ * Sıralı listeden `adet` kadar yer seçer; aynı türden (ör. "cami") en fazla `turBasinaEnFazla` tane alır.
+ * Böylece "hepsi" aramalarında liste küçük mahalle camileriyle dolmaz. Başka türden yer kalmazsa
+ * atlananlar sırayla eklenir, yani liste gereksiz yere kısalmaz.
+ */
+export function cesitlendir(sirali: GezilecekYer[], adet: number, turBasinaEnFazla: number): GezilecekYer[] {
+  const secilen: GezilecekYer[] = [];
+  const atlanan: GezilecekYer[] = [];
+  const sayac = new Map<string, number>();
+  for (const yer of sirali) {
+    if (secilen.length === adet) break;
+    const n = sayac.get(yer.tur) ?? 0;
+    if (n < turBasinaEnFazla) {
+      secilen.push(yer);
+      sayac.set(yer.tur, n + 1);
+    } else {
+      atlanan.push(yer);
+    }
+  }
+  const eksik = adet - secilen.length;
+  if (eksik > 0) {
+    // Sıralamayı korumak için atlananları eklerken orijinal sıraya göre yeniden diz.
+    const eklenecek = new Set(atlanan.slice(0, eksik));
+    return sirali.filter((y) => secilen.includes(y) || eklenecek.has(y));
+  }
+  return secilen;
+}
+
 type AramaSonucu = { yerler: GezilecekYer[]; yaricapKm: number; kaynak: "Wikidata" | "Vikipedi"; not: string | null };
 
 const aramaOnbellegi = new Onbellek<AramaSonucu>(24 * 60 * 60 * 1000);
@@ -347,9 +379,11 @@ export function geziAraclariniKaydet(server: McpServer): void {
     {
       title: "Gezilecek Yerler",
       description:
-        "Türkiye'de bir il veya ilçe çevresindeki gezilecek yerleri (müze, tarihi yapı, cami/kilise, doğal güzellik) " +
-        "bilinirliğe göre listeler; açıklama, mesafe, Vikipedi ve harita bağlantısı verir. " +
-        "/ Lists places to visit (museums, historic sites, places of worship, nature) around a Turkish province or district.",
+        "Türkiye'de bir il veya ilçe çevresindeki gezilecek, görülecek yerleri listeler: müze, tarihi yapı, kale, " +
+        "ören yeri, cami/kilise, şelale, vadi, kaplıca gibi doğal güzellikler. 'Nereleri gezeyim?', 'X'te ne görülür?', " +
+        "'buradayım, yakında ne var?' gibi gezi/turistik sorular için kullan. Bilinirliğe göre sıralar; açıklama, mesafe, " +
+        "Vikipedi ve harita bağlantısı verir. / Sightseeing and tourist attractions (museums, historic sites, " +
+        "places of worship, nature) around a Turkish province or district: 'what to see / where to go in X'.",
       inputSchema: {
         il: z.string().min(2).describe("İl adı, ör. 'Konya' / Province"),
         ilce: z.string().optional().describe("İlçe veya semt adı, ör. 'Kadıköy' / District"),
@@ -371,10 +405,10 @@ export function geziAraclariniKaydet(server: McpServer): void {
       const temizIlce = ilce?.trim() || undefined;
       const konum = await konumBul(il.trim(), temizIlce);
       const sonuc = await yerleriAra(konum, yaricap_km ?? varsayilanYaricap(il, temizIlce));
-      const secilen = yerleriSirala(sonuc.yerler.filter((y) => kategori === "hepsi" || y.kategori === kategori)).slice(
-        0,
-        adet,
-      );
+      const sirali = yerleriSirala(sonuc.yerler.filter((y) => kategori === "hepsi" || y.kategori === kategori));
+      // "hepsi"nde çeşitlilik: aynı türden en fazla adet/4 (en az 2). Kategori seçiliyse sınır yok.
+      const secilen =
+        kategori === "hepsi" ? cesitlendir(sirali, adet, Math.max(2, Math.ceil(adet / 4))) : sirali.slice(0, adet);
       return metinYaniti(yerleriBicimlendir(secilen, konum, sonuc, kategori));
     }),
   );

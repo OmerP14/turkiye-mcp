@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Konum } from "../../src/lib/konum.js";
 import {
+  cesitlendir,
   varsayilanYaricap,
   vikipediAyristir,
   wikidataAyristir,
@@ -32,6 +33,8 @@ describe("wikidataSorgusu", () => {
 
   it("tüm kategorilerin sınıflarını ve Türkiye dışı kayıt filtresini içerir", () => {
     for (const q of ["wd:Q33506", "wd:Q32815", "wd:Q34038", "wd:Q132834", "wd:Q186347"]) expect(sorgu).toContain(q);
+    // Pamukkale "kaplıca", Derinkuyu "yeraltı şehri", Ihlara "vadi" olarak kayıtlı
+    for (const q of ["wd:Q177380", "wd:Q1348073", "wd:Q39816", "wd:Q854550"]) expect(sorgu).toContain(q);
     expect(sorgu).toContain("FILTER(?ulke != wd:Q43)");
   });
 });
@@ -135,6 +138,18 @@ describe("yerleriSirala / varsayilanYaricap", () => {
     expect(yerleriSirala([yer("uzak", null, 5), yer("yakın", null, 1)]).map((y) => y.ad)).toEqual(["yakın", "uzak"]);
   });
 
+  it("cesitlendir aynı türden en fazla N yer alır ve sırayı korur", () => {
+    const l = [yer("cami1", 9, 1), yer("cami2", 8, 1), yer("cami3", 7, 1), yer("kale", 6, 1), yer("cami4", 5, 1)];
+    for (const y of l) y.tur = y.ad === "kale" ? "kale" : "cami";
+    expect(cesitlendir(l, 3, 2).map((y) => y.ad)).toEqual(["cami1", "cami2", "kale"]);
+  });
+
+  it("cesitlendir başka tür kalmazsa atlananlarla listeyi tamamlar", () => {
+    const l = [yer("a", 3, 1), yer("b", 2, 1), yer("c", 1, 1)]; // hepsi "müze"
+    expect(cesitlendir(l, 3, 1).map((y) => y.ad)).toEqual(["a", "b", "c"]);
+    expect(cesitlendir(l, 5, 1)).toHaveLength(3);
+  });
+
   it("yoğun İstanbul'da daha küçük yarıçap kullanır", () => {
     expect(varsayilanYaricap("Konya")).toBe(20);
     expect(varsayilanYaricap("Konya", "Meram")).toBe(10);
@@ -165,6 +180,24 @@ describe("gezilecek_yerler aracı (MCP üzerinden)", () => {
     const [url, istek] = sahte.mock.calls[1] as unknown as [string, RequestInit];
     expect(sorguMetni(url)).toContain('wikibase:radius "20"');
     expect((istek.headers as Record<string, string>).Accept).toBe("application/sparql-results+json");
+  });
+
+  it("'hepsi'nde liste aynı türden yerlerle dolmaz (çeşitlilik)", async () => {
+    fetchSahtesi({
+      "geocoding-api.open-meteo.com": jsonYanit(KONYA_GEOCODING),
+      "query.wikidata.org": jsonYanit(WIKIDATA),
+    });
+    const istemci = await istemciOlustur();
+
+    const { metin } = await aracCagir(istemci, "gezilecek_yerler", { il: "Konya", adet: 7 });
+
+    // 7 sonuçta tür başına en fazla 2: üçüncü cami (Aziziye) ve üçüncü müze (Sırçalı) atlanır, yerine mağara gelir
+    expect(metin.match(/\(cami\)/g)).toHaveLength(2);
+    expect(metin.match(/\(müze\)/g)).toHaveLength(2);
+    expect(metin).not.toContain("Aziziye Camii");
+    expect(metin).not.toContain("Sırçalı Medrese");
+    expect(metin).toContain("6. Konya Arkeoloji Müzesi (arkeoloji müzesi)");
+    expect(metin).toContain("7. Eskiköy Mağarası (mağara)");
   });
 
   it("kategori filtresini uygular", async () => {
