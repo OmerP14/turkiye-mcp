@@ -1,0 +1,35 @@
+{
+  "name": "turkiye-mcp",
+  "version": "0.1.0",
+  "description": "Türkiye'ye özel verileri (döviz kurları, depremler, nöbetçi eczaneler...) AI asistanlarına sunan MCP sunucusu",
+  "type": "module",
+  "bin": {
+    "turkiye-mcp": "./build/index.js"
+  },
+  "files": [
+    "build"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "turkiye",
+    "turkey",
+    "ai",
+    "claude",
+    "tcmb",
+    "deprem"
+  ],
+  "author": "Ömer Pehriz",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "~5.9"
+  }
+}
