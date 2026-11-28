@@ -7,9 +7,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- `gezilecek_yerler` tool: places to visit around any province or district (museums, historic sites, places of worship, nature), ranked by how well known they are, with Wikipedia and map links. Data comes from Wikidata, with Wikipedia geosearch as a fallback.
-  - Covers hot springs, valleys, fairy chimneys and underground cities too, so places such as Pamukkale, Ihlara Valley and Derinkuyu are found.
-  - Keeps the list varied: in `hepsi` mode, at most a quarter of the results (minimum 2) share the same type, so a town's small mosques don't crowd out everything else.
 - Server instructions that tell MCP clients when to prefer these tools over web search, and to ask for the province/district when the user's location is unknown.
 - Troubleshooting section in the README (Microsoft Store version of Claude Desktop, fully quitting the app, absolute path to Node.js).
 
@@ -21,8 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The project focuses on official, exact data. A "places to visit" tool was tried and left out: for open-ended travel questions, the assistant's own web search gives richer answers than open data can.
 - The on-duty pharmacy tool was removed from the roadmap: no free, reliable, nationwide source exists. Public transport (nearest stops and lines) was added to the roadmap instead.
-- The User-Agent header now includes the project URL, as required by the Wikimedia User-Agent policy.
+- The User-Agent header now includes the project URL, so public services can identify and contact the client.
 
 ## 0.1.0 - 2026-11-28
 

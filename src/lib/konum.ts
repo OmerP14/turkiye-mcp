@@ -59,13 +59,3 @@ export function konumBul(il: string, ilce?: string): Promise<Konum> {
     return { ad: secilen.name, il: secilen.admin1 ?? null, enlem: secilen.latitude, boylam: secilen.longitude };
   });
 }
-
-/** İki nokta arasındaki kuş uçuşu mesafe (km, haversine formülü). */
-export function mesafeKm(enlem1: number, boylam1: number, enlem2: number, boylam2: number): number {
-  const R = 6371;
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const dEnlem = rad(enlem2 - enlem1);
-  const dBoylam = rad(boylam2 - boylam1);
-  const a = Math.sin(dEnlem / 2) ** 2 + Math.cos(rad(enlem1)) * Math.cos(rad(enlem2)) * Math.sin(dBoylam / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}

@@ -1,8 +1,8 @@
 import { SURUM } from "../surum.js";
 
 /**
- * Bazı servisler (Wikidata, Vikipedi) istemcinin kendini tanıtmasını ister:
- * https://meta.wikimedia.org/wiki/User-Agent_policy
+ * Kamu servislerine kendini tanıtan, iletişim adresi içeren bir User-Agent göndermek iyi bir uygulamadır
+ * (bazı servisler, ör. Wikimedia, bunu zorunlu tutar).
  */
 export const KULLANICI_AJANI = `turkiye-mcp/${SURUM} (+https://github.com/OmerP14/turkiye-mcp)`;
 

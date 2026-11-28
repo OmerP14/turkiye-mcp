@@ -1,7 +1,7 @@
 {
   "name": "turkiye-mcp",
   "version": "0.2.0",
-  "description": "Türkiye'ye özel verileri (TCMB döviz kurları, AFAD/Kandilli depremleri, Diyanet namaz vakitleri, hava durumu, gezilecek yerler) AI asistanlarına sunan MCP sunucusu",
+  "description": "Türkiye'ye özel resmî ve canlı verileri (TCMB döviz kurları, AFAD/Kandilli depremleri, Diyanet namaz vakitleri, hava durumu) AI asistanlarına sunan MCP sunucusu",
   "type": "module",
   "bin": {
     "turkiye-mcp": "./build/index.js"
@@ -41,10 +41,7 @@
     "afad",
     "kandilli",
     "namaz-vakitleri",
-    "hava-durumu",
-    "gezilecek-yerler",
-    "wikidata",
-    "travel"
+    "hava-durumu"
   ],
   "author": "Ömer Pehriz",
   "license": "MIT",

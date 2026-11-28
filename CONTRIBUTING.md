@@ -26,14 +26,14 @@ Requires Node.js 22 or newer. Try your changes interactively with `npm run build
 
 ## Shared helpers (`src/lib/`)
 
-| File          | Use it for                                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------------------- |
-| `http.ts`     | `metinGetir` / `jsonGetir`: timeouts, Turkish error messages, `User-Agent`, non-UTF-8 pages           |
-| `konum.ts`    | `konumBul(il, ilce?)`: province/district name → coordinates (handles same-named villages); `mesafeKm` |
-| `onbellek.ts` | `Onbellek`: in-memory cache with expiry; failed requests are not cached                               |
-| `metin.ts`    | `adlarEsit` / `adNormallestir`: compare place names ignoring case and Turkish characters              |
-| `zaman.ts`    | Dates and times in Türkiye time                                                                       |
-| `yanit.ts`    | `metinYaniti`, `hataYaniti`, `guvenliIsleyici` for tool results                                       |
+| File          | Use it for                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| `http.ts`     | `metinGetir` / `jsonGetir`: timeouts, Turkish error messages, `User-Agent`, non-UTF-8 pages |
+| `konum.ts`    | `konumBul(il, ilce?)`: province/district name → coordinates (handles same-named villages)   |
+| `onbellek.ts` | `Onbellek`: in-memory cache with expiry; failed requests are not cached                     |
+| `metin.ts`    | `adlarEsit` / `adNormallestir`: compare place names ignoring case and Turkish characters    |
+| `zaman.ts`    | Dates and times in Türkiye time                                                             |
+| `yanit.ts`    | `metinYaniti`, `hataYaniti`, `guvenliIsleyici` for tool results                             |
 
 ## Adding a new tool
 
@@ -50,7 +50,7 @@ Requires Node.js 22 or newer. Try your changes interactively with `npm run build
    - an error case (e.g. HTTP 503) that checks the user-facing message.
 5. **Update the docs**: the README's tool table, data sources table and roadmap (both the English and Turkish sections), the list of topics in `TALIMATLAR` (`src/server.ts`), and `CHANGELOG.md`.
 
-Look at `src/tools/doviz.ts` and `tests/tools/doviz.test.ts` for a compact example, or `src/tools/gezi.ts` for a tool with a primary and a fallback source.
+Look at `src/tools/doviz.ts` and `tests/tools/doviz.test.ts` for a compact example, or `src/tools/deprem.ts` for a tool with a primary and a fallback source.
 
 ## Before you open a pull request
 
