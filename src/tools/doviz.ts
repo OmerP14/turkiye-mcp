@@ -212,11 +212,12 @@ export function dovizAraclariniKaydet(server: McpServer): void {
     guvenliIsleyici("doviz_cevir", async ({ miktar, kaynak, hedef, kur_turu }) => {
       const bulten = await kurlariGetir();
       const s = cevir(bulten, miktar, kaynak, hedef, kur_turu);
-      return metinYaniti(
-        `${sayiBicimle(s.miktar)} ${s.kaynak} = ${sayiBicimle(s.sonuc)} ${s.hedef}\n` +
-          `1 ${s.kaynak} = ${sayiBicimle(s.birimFiyat, 4)} ${s.hedef}\n` +
-          `(TCMB ${KUR_TURU_ADI[kur_turu]} kuru, ${bulten.tarih} bülteni. Bankaların uyguladığı kurlar farklı olabilir.)`,
+      const satirlar = [`${sayiBicimle(s.miktar, 4)} ${s.kaynak} = ${sayiBicimle(s.sonuc, 4)} ${s.hedef}`];
+      if (s.miktar !== 1) satirlar.push(`1 ${s.kaynak} = ${sayiBicimle(s.birimFiyat, 4)} ${s.hedef}`);
+      satirlar.push(
+        `(TCMB ${KUR_TURU_ADI[kur_turu]} kuru, ${bulten.tarih} bülteni. Bankaların uyguladığı kurlar farklı olabilir.)`,
       );
+      return metinYaniti(satirlar.join("\n"));
     }),
   );
 }

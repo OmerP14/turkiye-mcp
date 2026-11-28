@@ -124,6 +124,15 @@ describe("doviz araçları (MCP üzerinden)", () => {
     expect(sahte).toHaveBeenCalledTimes(1);
   });
 
+  it("doviz_cevir kuru yuvarlamadan gösterir ve 1 birimde satırı tekrarlamaz", async () => {
+    const istemci = await istemciOlustur();
+
+    const { metin } = await aracCagir(istemci, "doviz_cevir", { miktar: 1, kaynak: "USD", hedef: "TRY" });
+
+    expect(metin.split("\n")[0]).toBe("1 USD = 50.6955 TRY");
+    expect(metin.match(/1 USD =/g)).toHaveLength(1);
+  });
+
   it("TCMB'ye ulaşılamazsa anlaşılır hata döndürür", async () => {
     fetchSahtesi({ "tcmb.gov.tr": () => new Response("", { status: 503 }) });
     const istemci = await istemciOlustur();
