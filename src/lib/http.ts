@@ -53,7 +53,8 @@ async function istekGonder(url: string, secenekler: IstekSecenekleri): Promise<R
 
 function durumMesaji(kaynak: string, durum: number): string {
   if (durum === 404) return `${kaynak} istenen veriyi bulamadı (HTTP 404).`;
-  if (durum === 429) return `${kaynak} çok fazla istek nedeniyle yanıt vermedi (HTTP 429). Biraz bekleyip tekrar deneyin.`;
+  if (durum === 429)
+    return `${kaynak} çok fazla istek nedeniyle yanıt vermedi (HTTP 429). Biraz bekleyip tekrar deneyin.`;
   if (durum >= 500) return `${kaynak} şu anda hizmet veremiyor (HTTP ${durum}). Biraz sonra tekrar deneyin.`;
   return `${kaynak} isteği reddetti (HTTP ${durum}).`;
 }

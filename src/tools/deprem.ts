@@ -128,7 +128,11 @@ export function kandilliAyristir(metin: string): Deprem[] {
 }
 
 async function kandilliGetir(): Promise<Deprem[]> {
-  const metin = await metinGetir(KANDILLI_URL, { kaynak: "Kandilli Rasathanesi", kodlama: "windows-1254", zamanAsimiMs: 15_000 });
+  const metin = await metinGetir(KANDILLI_URL, {
+    kaynak: "Kandilli Rasathanesi",
+    kodlama: "windows-1254",
+    zamanAsimiMs: 15_000,
+  });
   return kandilliAyristir(metin);
 }
 
@@ -188,12 +192,7 @@ export function depremAraclariniKaydet(server: McpServer): void {
         "büyüklük, il ve adet filtresi desteklenir. Kaynak belirtilmezse AFAD kullanılır, ulaşılamazsa Kandilli'ye geçilir. " +
         "/ Lists recent earthquakes in and around Türkiye from AFAD or Kandilli Observatory.",
       inputSchema: {
-        min_buyukluk: z
-          .number()
-          .min(0)
-          .max(10)
-          .default(0)
-          .describe("En küçük büyüklük, ör. 3 / Minimum magnitude"),
+        min_buyukluk: z.number().min(0).max(10).default(0).describe("En küçük büyüklük, ör. 3 / Minimum magnitude"),
         il: z.string().optional().describe("İl adı, ör. 'Konya' / Province name"),
         adet: z.number().int().min(1).max(100).default(10).describe("En fazla kaç deprem (1-100) / Max results"),
         gun: z
@@ -203,10 +202,7 @@ export function depremAraclariniKaydet(server: McpServer): void {
           .max(30)
           .default(7)
           .describe("Kaç gün geriye bakılsın (1-30). Kandilli yalnızca son ~500 depremi yayımlar / Days back"),
-        kaynak: z
-          .enum(["afad", "kandilli"])
-          .optional()
-          .describe("Veri kaynağı: afad veya kandilli / Data source"),
+        kaynak: z.enum(["afad", "kandilli"]).optional().describe("Veri kaynağı: afad veya kandilli / Data source"),
       },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },

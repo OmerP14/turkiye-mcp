@@ -125,7 +125,12 @@ type AladhanYaniti = {
 };
 
 /** Aladhan yanıtını ayrıştırır. Diyanet'in "imsak" vakti Aladhan'daki "Fajr"a karşılık gelir. */
-export function aladhanAyristir(veri: AladhanYaniti, il: string, ilce: string | undefined, isoTarih: string): NamazVakitleri {
+export function aladhanAyristir(
+  veri: AladhanYaniti,
+  il: string,
+  ilce: string | undefined,
+  isoTarih: string,
+): NamazVakitleri {
   const t = veri?.data?.timings;
   if (!t?.Fajr) throw new Error("Aladhan verisi beklenen biçimde değil.");
   const temizle = (s: string) => s.slice(0, 5); // "06:11 (+03)" -> "06:11"

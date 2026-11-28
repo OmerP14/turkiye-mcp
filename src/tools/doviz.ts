@@ -163,10 +163,7 @@ export function dovizAraclariniKaydet(server: McpServer): void {
         "Kod verilmezse tüm kurlar döner. / Returns the latest official exchange rates " +
         "published by the Central Bank of the Republic of Türkiye (TCMB).",
       inputSchema: {
-        kodlar: z
-          .array(z.string())
-          .optional()
-          .describe("Para birimi kodları, ör. ['USD', 'EUR'] / Currency codes"),
+        kodlar: z.array(z.string()).optional().describe("Para birimi kodları, ör. ['USD', 'EUR'] / Currency codes"),
       },
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
