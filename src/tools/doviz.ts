@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { metinGetir } from "../lib/http.js";
+import { Onbellek } from "../lib/onbellek.js";
 import { guvenliIsleyici, hataYaniti, metinYaniti } from "../lib/yanit.js";
 
 export const TCMB_URL = "https://www.tcmb.gov.tr/kurlar/today.xml";
@@ -63,10 +64,76 @@ export function tcmbXmlAyristir(xml: string): KurBulteni {
   return { tarih, kurlar };
 }
 
-/** TCMB'den güncel kur bültenini indirir. */
-export async function kurlariGetir(): Promise<KurBulteni> {
-  const xml = await metinGetir(TCMB_URL, { kaynak: "TCMB" });
-  return tcmbXmlAyristir(xml);
+// TCMB kurları günde bir kez (15:30 civarı) yayımlanır; 10 dakikalık önbellek yeterlidir.
+export const kurOnbellegi = new Onbellek<KurBulteni>(10 * 60 * 1000);
+
+/** TCMB'den güncel kur bültenini indirir (önbellekli). */
+export function kurlariGetir(): Promise<KurBulteni> {
+  return kurOnbellegi.al("today", async () => {
+    const xml = await metinGetir(TCMB_URL, { kaynak: "TCMB" });
+    return tcmbXmlAyristir(xml);
+  });
+}
+
+export const KUR_TURLERI = ["doviz_alis", "doviz_satis", "efektif_alis", "efektif_satis"] as const;
+export type KurTuru = (typeof KUR_TURLERI)[number];
+
+const KUR_ALANI: Record<KurTuru, keyof Kur> = {
+  doviz_alis: "dovizAlis",
+  doviz_satis: "dovizSatis",
+  efektif_alis: "efektifAlis",
+  efektif_satis: "efektifSatis",
+};
+
+const KUR_TURU_ADI: Record<KurTuru, string> = {
+  doviz_alis: "döviz alış",
+  doviz_satis: "döviz satış",
+  efektif_alis: "efektif alış",
+  efektif_satis: "efektif satış",
+};
+
+export type CeviriSonucu = {
+  miktar: number;
+  kaynak: string;
+  hedef: string;
+  sonuc: number;
+  /** 1 kaynak biriminin hedef cinsinden değeri. */
+  birimFiyat: number;
+};
+
+/** Bir para biriminin 1 biriminin kaç TL ettiğini döndürür. */
+function tlKarsiligi(bulten: KurBulteni, kod: string, tur: KurTuru): number {
+  if (kod === "TRY") return 1;
+  const kur = bulten.kurlar.find((k) => k.kod === kod);
+  if (!kur) {
+    const mevcut = ["TRY", ...bulten.kurlar.map((k) => k.kod)].join(", ");
+    throw new Error(`"${kod}" para birimi TCMB listesinde yok. Desteklenen kodlar: ${mevcut}`);
+  }
+  const deger = kur[KUR_ALANI[tur]] as number | null;
+  if (deger === null || deger <= 0) {
+    throw new Error(`${kod} için TCMB ${KUR_TURU_ADI[tur]} kuru yayımlamıyor. Başka bir kur türü deneyin.`);
+  }
+  return deger / kur.birim;
+}
+
+/** TCMB kurlarıyla iki para birimi arasında çeviri yapar (çapraz kur TL üzerinden). */
+export function cevir(
+  bulten: KurBulteni,
+  miktar: number,
+  kaynak: string,
+  hedef: string,
+  tur: KurTuru = "doviz_satis",
+): CeviriSonucu {
+  const k = kaynak.trim().toUpperCase();
+  const h = hedef.trim().toUpperCase();
+  const birimFiyat = tlKarsiligi(bulten, k, tur) / tlKarsiligi(bulten, h, tur);
+  return { miktar, kaynak: k, hedef: h, sonuc: miktar * birimFiyat, birimFiyat };
+}
+
+/** Sayıyı okunur biçimde yazar; 1'den küçük değerlerde daha fazla ondalık gösterir. */
+export function sayiBicimle(deger: number, ondalik = 2): string {
+  const basamak = Math.abs(deger) >= 1 ? ondalik : 6;
+  return deger.toLocaleString("en-US", { maximumFractionDigits: basamak, useGrouping: false });
 }
 
 function tl(deger: number | null): string {
@@ -124,6 +191,35 @@ export function dovizAraclariniKaydet(server: McpServer): void {
         metin += `\n\nBulunamayan kodlar: ${bulunamayan.join(", ")}`;
       }
       return metinYaniti(metin);
+    }),
+  );
+
+  server.registerTool(
+    "doviz_cevir",
+    {
+      title: "Döviz Çevirici (TCMB)",
+      description:
+        "TCMB kurlarıyla iki para birimi arasında çeviri yapar; TRY dahil, çapraz kurlar TL üzerinden hesaplanır. " +
+        "/ Converts an amount between two currencies (incl. TRY) using official TCMB rates.",
+      inputSchema: {
+        miktar: z.number().positive().describe("Çevrilecek miktar, ör. 100 / Amount"),
+        kaynak: z.string().min(3).max(3).describe("Kaynak para birimi kodu, ör. USD / Source currency"),
+        hedef: z.string().min(3).max(3).describe("Hedef para birimi kodu, ör. TRY / Target currency"),
+        kur_turu: z
+          .enum(KUR_TURLERI)
+          .default("doviz_satis")
+          .describe("Kullanılacak kur türü (varsayılan: doviz_satis) / Rate type"),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    guvenliIsleyici("doviz_cevir", async ({ miktar, kaynak, hedef, kur_turu }) => {
+      const bulten = await kurlariGetir();
+      const s = cevir(bulten, miktar, kaynak, hedef, kur_turu);
+      return metinYaniti(
+        `${sayiBicimle(s.miktar)} ${s.kaynak} = ${sayiBicimle(s.sonuc)} ${s.hedef}\n` +
+          `1 ${s.kaynak} = ${sayiBicimle(s.birimFiyat, 4)} ${s.hedef}\n` +
+          `(TCMB ${KUR_TURU_ADI[kur_turu]} kuru, ${bulten.tarih} bülteni. Bankaların uyguladığı kurlar farklı olabilir.)`,
+      );
     }),
   );
 }
