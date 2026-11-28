@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Test verileri bayt bayt korunur (Kandilli fixture windows-1254 kodludur)
+tests/fixtures/** -text
